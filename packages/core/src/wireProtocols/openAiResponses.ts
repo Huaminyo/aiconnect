@@ -281,11 +281,19 @@ function readToolUse(body: ResponsesBody): ToolUse {
   return { tools, toolChoice: readToolChoice(choice) };
 }
 
+// OpenAI takes three text formats: text, a JSON object and JSON held to a schema. Any other type decides
+// a shape of answer the wallet cannot give, so it is refused rather than read as JSON.
 function readFormat(format: NonNullable<ResponsesBody['text']>['format']): ResponseFormat | undefined {
   if (!format || format.type === 'text') {
     return undefined;
   }
-  return { type: 'json', name: format.name, schema: format.schema, strict: format.strict };
+  if (format.type === 'json_object') {
+    return { type: 'json' };
+  }
+  if (format.type === 'json_schema') {
+    return { type: 'json', name: format.name, schema: format.schema, strict: format.strict };
+  }
+  throw unsupported(`the ${format.type ?? 'missing'} response format`);
 }
 
 // The single check of a request's fields. The check of a value comes first, since its message says what is missing.
