@@ -126,10 +126,13 @@ test('a response format other than text, json_object or json_schema is refused w
   const schema = { type: 'object', properties: { city: { type: 'string' } } };
   assert.deepEqual(formatOf({ type: 'json_schema', json_schema: { name: 'city', schema } }),
     { type: 'json', name: 'city', schema });
-  for (const format of [{ type: 'xml' }, 'json', [], {}]) {
+  for (const format of [{ type: 'xml' }, 'json', [], {}, { type: 7 }, { type: { toString: null } }]) {
     assert.throws(() => formatOf(format), { status: 400 }, JSON.stringify(format));
   }
   assert.throws(() => formatOf({ type: 'xml' }), {
     status: 400, message: 'AI Wallet does not take the xml response format',
+  });
+  assert.throws(() => formatOf({ type: { toString: null } }), {
+    status: 400, message: 'The field response_format.type of the request is not a text',
   });
 });
